@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool 01｜生詞簡報製作提示詞生成器</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #1e293b; }
+        .mrt-bar { height: 6px; background: linear-gradient(90deg, #0070bd 33%, #e3002c 33% 66%, #008659 66%); }
+        .topbar { background: #1e3a8a; color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: white; text-decoration: none; background: rgba(255,255,255,0.2); padding: 0.4rem 0.9rem; border-radius: 6px; font-weight: 700; }
+        .container { max-width: 900px; margin: 1.5rem auto; background: white; padding: 2rem; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        label { display: block; font-weight: 700; margin: 1rem 0 0.4rem; }
+        input, select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+        .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+        .chip { background: #e0e7ff; color: #1e40af; padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer; font-weight: 700; user-select: none; }
+        .chip.selected { background: #0070bd; color: white; }
+        .btns { display: flex; gap: 0.8rem; margin-top: 1.2rem; flex-wrap: wrap; }
+        button { background: #0070bd; color: white; border: none; padding: 0.75rem 1.4rem; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+        button.copy { background: #008659; }
+        .output { margin-top: 1.2rem; background: #0f172a; color: #f8fafc; padding: 1.2rem; border-radius: 10px; white-space: pre-wrap; font-family: monospace; line-height: 1.6; }
+    </style>
+</head>
+<body>
+<div class="mrt-bar"></div>
+<div class="topbar"><strong>Tool 01｜生詞簡報製作提示詞生成器</strong><a href="index.html">← 返回首頁</a></div>
+<div class="container">
+    <p style="color:#64748b; margin-top:0;">點選本課目標生詞並選擇簡報模式，一鍵生成可用於 Gamma / Canva / ChatGPT 的教學簡報提示詞。</p>
+    <label>1. 課程主題與程度</label>
+    <input type="text" id="topic" value="《去世貿展覽館》（交通與方位｜TBCL 第2級 / CEFR A2）">
+    <label>2. 點選生詞（可複選）</label>
+    <div class="chips" id="chipBox"></div>
+    <input type="text" id="extra" placeholder="補充自訂生詞（以頓號分隔）..." style="margin-top:0.6rem;">
+    <label>3. 簡報風格</label>
+    <select id="style">
+        <option value="一詞一頁結構化簡報（含拼音、詞性、英譯、搭配詞與2個生活例句）">一詞一頁結構化簡報</option>
+        <option value="情境故事串聯簡報（以搭捷運去世貿展覽館串聯所有生詞）">情境故事串聯簡報</option>
+        <option value="互動猜詞遊戲簡報（先給圖片與提示，下一頁公布答案）">互動猜詞遊戲簡報</option>
+    </select>
+    <div class="btns">
+        <button onclick="gen()">✨ 生成提示詞</button>
+        <button class="copy" onclick="copyOut()">📋 複製提示詞</button>
+    </div>
+    <div class="output" id="out"></div>
+</div>
+<script>
+    const words = ["約","電腦展","世貿展覽館","對面","直接","不必","換車","線","麻煩","一點也不","趕快","班次"];
+    const box = document.getElementById('chipBox');
+    words.forEach(w => {
+        const s = document.createElement('span');
+        s.className = 'chip selected'; s.textContent = w;
+        s.onclick = () => s.classList.toggle('selected');
+        box.appendChild(s);
+    });
+    function gen() {
+        const sel = Array.from(document.querySelectorAll('.chip.selected')).map(e => e.textContent);
+        const ex = document.getElementById('extra').value.trim();
+        if (ex) sel.push(ex);
+        document.getElementById('out').textContent = `你是一位對外華語（TCSL）教材設計師，請為我製作教學簡報大綱：\n\n【課程】${document.getElementById('topic').value}\n【風格】${document.getElementById('style').value}\n【生詞（${sel.length} 個）】${sel.join('、')}\n\n每頁請包含：\n1. 繁體漢字 + 拼音 + 詞性\n2. 英文釋義\n3. 2 個常用搭配詞\n4. 2 個台灣生活例句（附拼音）\n5. 1 段 AI 配圖指令\n6. 1 題師生互動問答（Q&A）`;
+    }
+    function copyOut() { navigator.clipboard.writeText(document.getElementById('out').textContent).then(() => alert('已複製提示詞！')); }
+    gen();
+</script>
+</body>
+</html>
