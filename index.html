@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《去世貿展覽館》華語教學數位網站</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --blue: #0070bd; --red: #e3002c; --green: #008659; --bg: #f1f5f9; --text: #1e293b; --muted: #64748b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+        .mrt-bar { height: 6px; background: linear-gradient(90deg, var(--blue) 33%, var(--red) 33% 66%, var(--green) 66%); }
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+            color: white; padding: 3.5rem 1.5rem 4rem; text-align: center;
+        }
+        .badge { display: inline-block; background: rgba(255,255,255,0.18); padding: 0.35rem 1rem; border-radius: 999px; font-size: 0.9rem; margin-bottom: 1rem; }
+        header h1 { font-size: 2.4rem; font-weight: 900; margin-bottom: 0.6rem; }
+        header p { opacity: 0.9; max-width: 680px; margin: 0 auto 1.5rem; font-size: 1.05rem; }
+        .quick-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.7rem; }
+        .q-btn { background: white; color: #1e3a8a; border: none; padding: 0.6rem 1.2rem; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+        .q-btn:hover { background: #dbeafe; }
+        main { max-width: 1100px; margin: -2rem auto 4rem; padding: 0 1.2rem; }
+        .info-panel { background: white; border-radius: 14px; padding: 1.5rem; margin-bottom: 1.8rem; box-shadow: 0 8px 20px rgba(0,0,0,0.06); display: none; }
+        .info-panel.active { display: block; }
+        .panel-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.6rem; margin-bottom: 1rem; }
+        .close-btn { background: #e2e8f0; border: none; padding: 0.3rem 0.8rem; border-radius: 6px; cursor: pointer; font-weight: 700; }
+        .tag { display: inline-block; background: #eff6ff; color: #1d4ed8; padding: 0.4rem 0.9rem; border-radius: 8px; margin: 0.25rem; font-weight: 700; border: 1px solid #bfdbfe; }
+        .section-title { font-size: 1.35rem; font-weight: 900; margin: 2rem 0 1rem; padding-left: 0.8rem; border-left: 5px solid var(--blue); }
+        .section-title.adv { border-left-color: var(--green); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
+        .card {
+            background: white; border-radius: 14px; padding: 1.5rem; border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.09); }
+        .card-num { font-size: 0.82rem; font-weight: 700; color: var(--blue); margin-bottom: 0.3rem; }
+        .card.adv .card-num { color: var(--green); }
+        .card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.3rem; }
+        .go-btn {
+            display: block; text-align: center; background: var(--blue); color: white; text-decoration: none;
+            padding: 0.7rem; border-radius: 8px; font-weight: 700;
+        }
+        .go-btn:hover { background: #1d4ed8; }
+        .card.adv .go-btn { background: var(--green); }
+        .card.adv .go-btn:hover { background: #047857; }
+        footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+<div class="mrt-bar"></div>
+<header>
+    <div class="badge">🚇 華語文教學科技（TCSL）互動教學網站</div>
+    <h1>《去世貿展覽館》教學工具箱</h1>
+    <p>整合 7 個獨立互動式教學工具，點擊任一卡片即可直接進入操作並查看對應學習點。</p>
+    <div class="quick-btns">
+        <button class="q-btn" onclick="openPanel('p-vocab')">📚 12 個目標生詞</button>
+        <button class="q-btn" onclick="openPanel('p-grammar')">🧩 3 大核心語法</button>
+        <button class="q-btn" onclick="openPanel('p-text')">💬 完整課文</button>
+    </div>
+</header>
+
+<main>
+    <div id="p-vocab" class="info-panel">
+        <div class="panel-head"><h3>📚 目標生詞（12 個）</h3><button class="close-btn" onclick="closeAll()">✕ 收起</button></div>
+        <div>
+            <span class="tag">約</span><span class="tag">電腦展</span><span class="tag">世貿展覽館</span><span class="tag">對面</span>
+            <span class="tag">直接</span><span class="tag">不必</span><span class="tag">換車</span><span class="tag">線</span>
+            <span class="tag">麻煩</span><span class="tag">一點也不</span><span class="tag">趕快</span><span class="tag">班次</span>
+        </div>
+    </div>
+    <div id="p-grammar" class="info-panel">
+        <div class="panel-head"><h3>🧩 核心語法點（3 項）</h3><button class="close-btn" onclick="closeAll()">✕ 收起</button></div>
+        <p><strong>1. 強烈否定：一點也不……</strong>（例：一點也不麻煩，捷運比較快。）</p>
+        <p><strong>2. 建議選擇：還是……吧！</strong>（例：你還是坐捷運吧！）</p>
+        <p><strong>3. 副詞修飾：點（一點）</strong>（例：別急，走慢一點。）</p>
+    </div>
+    <div id="p-text" class="info-panel">
+        <div class="panel-head"><h3>💬 課文對話：《去世貿展覽館》</h3><button class="close-btn" onclick="closeAll()">✕ 收起</button></div>
+        <p style="line-height:1.9;">
+            <strong>如玉：</strong>安同，早！你要去哪裡？<br><strong>安同：</strong>早！我約了朋友一起去看電影，你呢？<br>
+            <strong>如玉：</strong>我要去看電腦展。<br><strong>安同：</strong>你去哪裡看電腦展？<br>
+            <strong>如玉：</strong>世貿展覽館，我現在要去對面坐公車。<br><strong>安同：</strong>那裡離台北101不遠，妳怎麼不坐捷運呢？<br>
+            <strong>如玉：</strong>朋友告訴我公車直接到展覽館，不必換車。<br><strong>安同：</strong>坐捷運也很方便。妳先坐2號線到台北車站，再換車到展覽館。<br>
+            <strong>如玉：</strong>聽起來坐捷運比較麻煩。<br><strong>安同：</strong>一點也不麻煩，捷運比較快，坐公車要花一個多小時。你還是坐捷運吧！<br>
+            <strong>如玉：</strong>捷運站遠嗎？<br><strong>安同：</strong>捷運站就在前面。<br>
+            <strong>如玉：</strong>謝謝！我得趕快走了。<br><strong>安同：</strong>別急，走慢一點。捷運的班次很多。<br>
+            <strong>如玉：</strong>好，我們下禮拜見。
+        </p>
+    </div>
+
+    <h2 class="section-title">基礎必備 5 項工具（課堂教學核心）</h2>
+    <div class="grid">
+        <div class="card"><div><div class="card-num">TOOL 01</div><h3>📊 生詞簡報製作提示詞生成器</h3><p>勾選目標生詞與簡報風格，一鍵生成可用於 Gamma / ChatGPT 的教學簡報提示詞。</p></div><a href="tool1_vocab_prompt.html" class="go-btn">進入工具 →</a></div>
+        <div class="card"><div><div class="card-num">TOOL 02</div><h3>🧩 語法點簡報製作提示詞生成器</h3><p>針對三大語法點產出「情境導入→句型公式→偏誤提醒→交際任務」簡報大綱。</p></div><a href="tool2_grammar_prompt.html" class="go-btn">進入工具 →</a></div>
+        <div class="card"><div><div class="card-num">TOOL 03</div><h3>🎨 生詞示意表徵圖／影片生成器</h3><p>將抽象方位與交通詞彙轉化為 AI 繪圖與短片腳本指令，無文字干擾更好懂。</p></div><a href="tool3_visual_prompt.html" class="go-btn">進入工具 →</a></div>
+        <div class="card"><div><div class="card-num">TOOL 04</div><h3>🔍 教材比對資料庫（TBCL 分析）</h3><p>分析課文詞彙等級分布，並附國教院華語文能力基準與語料庫查詢連結。</p></div><a href="tool4_corpus_checker.html" class="go-btn">進入工具 →</a></div>
+        <div class="card"><div><div class="card-num">TOOL 05</div><h3>📄 Information Gap 資訊差工作單</h3><p>雙人互補任務單（Student A / B），促成課堂真實溝通並支援直接列印。</p></div><a href="tool5_info_gap.html" class="go-btn">進入工具 →</a></div>
+    </div>
+
+    <h2 class="section-title adv">進階決勝 2 項工具（針對 L2 學習痛點）</h2>
+    <div class="grid">
+        <div class="card adv"><div><div class="card-num">TOOL 06｜聽與說痛點</div><h3>🎧 華語語流音變與句調視覺化教練</h3><p>標示「一／不 變調」與語調階梯，內建正常與慢速台灣華語語音朗讀。</p></div><a href="tool6_tone_rhythm.html" class="go-btn">進入工具 →</a></div>
+        <div class="card adv"><div><div class="card-num">TOOL 07｜讀與寫痛點</div><h3>✍️ 漢字部件拆解與易混淆字辨析卡</h3><p>拆解形近字部件（班/斑、換/喚、展/屋、線/錢），附記憶口訣與即時測驗。</p></div><a href="tool7_character_deconstructor.html" class="go-btn">進入工具 →</a></div>
+    </div>
+</main>
+
+<footer>華語文教學科技課程作業 ｜ 《去世貿展覽館》互動工具集</footer>
+<script>
+    function closeAll() { document.querySelectorAll('.info-panel').forEach(p => p.classList.remove('active')); }
+    function openPanel(id) {
+        const el = document.getElementById(id);
+        const on = el.classList.contains('active');
+        closeAll();
+        if (!on) el.classList.add('active');
+    }
+</script>
+</body>
+</html>
