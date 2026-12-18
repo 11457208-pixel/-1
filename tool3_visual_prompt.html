@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool 03｜生詞示意表徵圖／影片生成器</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #1e293b; }
+        .mrt-bar { height: 6px; background: linear-gradient(90deg, #0070bd 33%, #e3002c 33% 66%, #008659 66%); }
+        .topbar { background: #1e3a8a; color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: white; text-decoration: none; background: rgba(255,255,255,0.2); padding: 0.4rem 0.9rem; border-radius: 6px; font-weight: 700; }
+        .container { max-width: 900px; margin: 1.5rem auto; background: white; padding: 2rem; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+        label { display: block; font-weight: 700; margin-bottom: 0.4rem; }
+        select { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+        .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.2rem; margin-top: 1rem; }
+        .code { background: #0f172a; color: #38bdf8; padding: 1rem; border-radius: 8px; font-family: monospace; line-height: 1.5; margin-top: 0.6rem; min-height: 60px; white-space: pre-wrap; }
+        .code.vid { color: #34d399; }
+        .tip { background: #fef3c7; padding: 0.8rem; border-radius: 6px; margin-top: 0.8rem; font-size: 0.92rem; }
+        button { background: #0070bd; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 700; }
+        button:hover { background: #005a9c; }
+    </style>
+</head>
+<body>
+<div class="mrt-bar"></div>
+<div class="topbar">
+    <strong>Tool 03｜生詞示意表徵圖／影片生成器</strong>
+    <a href="index.html">← 返回首頁</a>
+</div>
+<div class="container">
+    <p style="color:#64748b; margin-top:0;">選擇本課生詞與畫面風格，系統會自動產生可用於 AI 繪圖與影片工具的英文提示詞。</p>
+    <div class="grid">
+        <div>
+            <label>1. 選擇要視覺化的生詞</label>
+            <select id="ws" onchange="gen()">
+                <option value="對面">對面 (opposite)</option>
+                <option value="換車">換車 (transfer)</option>
+                <option value="直接">直接 (directly)</option>
+                <option value="班次">班次 (transit frequency)</option>
+                <option value="趕快">趕快 (hurry up)</option>
+                <option value="一點也不">一點也不 (not at all)</option>
+            </select>
+        </div>
+        <div>
+            <label>2. 選擇畫面風格</label>
+            <select id="st" onchange="gen()">
+                <option value="flat vector textbook illustration, clean lines, no text">扁平向量教科書插畫風</option>
+                <option value="3D isometric diorama, miniature Taipei city, no text">3D 微縮城市模型風</option>
+                <option value="realistic Taipei street photography, bright daylight, no text">台北街景寫實攝影風</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>🖼️ 靜態示意圖提示詞（Midjourney / DALL-E 3）</strong>
+            <button onclick="cp('ip')">複製</button>
+        </div>
+        <div class="code" id="ip"></div>
+        <div class="tip" id="tip"></div>
+    </div>
+
+    <div class="box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>🎬 動態短片提示詞（Sora / Runway）</strong>
+            <button onclick="cp('vp')">複製</button>
+        </div>
+        <div class="code vid" id="vp"></div>
+    </div>
+</div>
+
+<script>
+    const data = {
+        "對面": {
+            i: "A young woman outside a cafe pointing straight across a Taipei crosswalk to a bus stop directly opposite her",
+            v: "5s animation: Camera pans across a zebra crossing from a convenience store to the opposite MRT entrance with a glowing dashed arrow.",
+            t: "💡 教學重點：必須同時出現參照物與目標物，中間隔著馬路。"
+        },
+        "換車": {
+            i: "Split panel diagram: left shows passenger on a blue metro train, right shows the same passenger boarding a red metro train",
+            v: "6s animation: A commuter exits a blue train, follows floor arrows, and steps onto a red train.",
+            t: "💡 教學重點：用不同顏色列車區分，避免與「下車」混淆。"
+        },
+        "直接": {
+            i: "Top route shows a straight green arrow from home to an exhibition center; bottom shows a zigzag path crossed out with a red X",
+            v: "5s motion graphic: A bus drives straight along an avenue to the exhibition hall with zero stops.",
+            t: "💡 教學重點：透過直線直達與繞路轉乘的對比傳達語意。"
+        },
+        "班次": {
+            i: "Taipei MRT platform with four trains arriving one after another at short intervals, symbolizing frequent service",
+            v: "5s time-lapse: Trains arrive every few seconds while a wall clock spins quickly.",
+            t: "💡 教學重點：用多輛車連續進站具象化抽象名詞「班次」。"
+        },
+        "趕快": {
+            i: "A college student checking a wristwatch with a surprised face, running briskly toward an MRT entrance",
+            v: "4s dynamic shot: Student checks watch and jogs quickly toward a closing train door.",
+            t: "💡 教學重點：加入看手錶動作，呈現時間緊迫感。"
+        },
+        "一點也不": {
+            i: "Split contrast: left shows a person stressed under a tangled maze, right shows the same person smiling relaxedly on a fast train",
+            v: "5s transition: Worried expression transforms into a relaxed smile giving a thumbs-up on the MRT.",
+            t: "💡 教學重點：用強烈視覺對比傳達「完全不」。"
+        }
+    };
+
+    function gen() {
+        const w = document.getElementById('ws').value;
+        const s = document.getElementById('st').value;
+        document.getElementById('ip').textContent = data[w].i + ', ' + s + ' --ar 16:9';
+        document.getElementById('vp').textContent = data[w].v + ' Style: ' + s + '.';
+        document.getElementById('tip').textContent = data[w].t;
+    }
+
+    function cp(id) {
+        const text = document.getElementById(id).textContent;
+        navigator.clipboard.writeText(text).then(function() {
+            alert('已複製提示詞！');
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', gen);
+    gen();
+</script>
+</body>
+</html>
