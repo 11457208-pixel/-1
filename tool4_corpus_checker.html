@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool 04｜教材比對資料庫（TBCL 等級分析）</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #1e293b; }
+        .mrt-bar { height: 6px; background: linear-gradient(90deg, #0070bd 33%, #e3002c 33% 66%, #008659 66%); }
+        .topbar { background: #1e3a8a; color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: white; text-decoration: none; background: rgba(255,255,255,0.2); padding: 0.4rem 0.9rem; border-radius: 6px; font-weight: 700; }
+        .container { max-width: 960px; margin: 1.5rem auto; background: white; padding: 2rem; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        textarea { width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; line-height: 1.6; }
+        .btn-bar { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1rem 0; }
+        button, .ext-link {
+            background: #0070bd; color: white; border: none; padding: 0.7rem 1.2rem; border-radius: 8px;
+            font-size: 0.95rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+        }
+        button:hover { background: #005a9c; }
+        .ext-link { background: #008659; }
+        .ext-link.alt { background: #4338ca; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin: 1.2rem 0; }
+        @media (max-width: 650px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+        .stat { padding: 0.9rem; border-radius: 10px; text-align: center; font-weight: 700; }
+        .stat .num { font-size: 1.6rem; margin-top: 0.2rem; }
+        .lv1 { background: #dcfce7; color: #166534; }
+        .lv2 { background: #dbeafe; color: #1e40af; }
+        .lv3 { background: #fef3c7; color: #92400e; }
+        .lv4 { background: #fee2e2; color: #991b1b; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid #e2e8f0; padding: 0.7rem; text-align: left; }
+        th { background: #f8fafc; }
+        .badge { padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="mrt-bar"></div>
+<div class="topbar">
+    <strong>Tool 04｜教材比對資料庫（TBCL 等級分析器）</strong>
+    <a href="index.html">← 返回首頁</a>
+</div>
+<div class="container">
+    <p style="color:#64748b; margin-top:0;">比對課文詞彙與《臺灣華語文能力基準》（TBCL）詞表等級，並串接國教院官方查詢系統。</p>
+    <textarea id="lessonInput" rows="6">如玉：安同，早！你要去哪裡？
+安同：早！我約了朋友一起去看電影，你呢？
+如玉：我要去看電腦展。
+安同：你去哪裡看電腦展？
+如玉：世貿展覽館，我現在要去對面坐公車。
+安同：那裡離台北101不遠，妳怎麼不坐捷運呢？
+如玉：朋友告訴我公車直接到展覽館，不必換車。
+安同：坐捷運也很方便。妳先坐2號線到台北車站，再換車到展覽館。
+如玉：聽起來坐捷運比較麻煩。
+安同：一點也不麻煩，捷運比較快，坐公車要花一個多小時。你還是坐捷運吧！
+如玉：捷運站遠嗎？
+安同：捷運站就在前面。
+如玉：謝謝！我得趕快走了。
+安同：別急，走慢一點。捷運的班次很多。
+如玉：好，我們下禮拜見。</textarea>
+
+    <div class="btn-bar">
+        <button onclick="analyzeText()">🔍 執行 TBCL 詞彙分級比對</button>
+        <a href="https://coct.naer.edu.tw/TBCL/" target="_blank" class="ext-link">🔗 國教院 TBCL 查詢系統</a>
+        <a href="https://coct.naer.edu.tw/" target="_blank" class="ext-link alt">🔗 國教院臺灣華語文語料庫</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat lv1">第 1 級（基礎入門）<div class="num" id="c1">0</div></div>
+        <div class="stat lv2">第 2 級（基礎進階）<div class="num" id="c2">0</div></div>
+        <div class="stat lv3">第 3 級（進階核心）<div class="num" id="c3">0</div></div>
+        <div class="stat lv4">第 4 級／專有名詞<div class="num" id="c4">0</div></div>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th>詞彙</th><th>TBCL 參考等級</th><th>詞性</th><th>教學難度建議</th></tr>
+        </thead>
+        <tbody id="resultBody"></tbody>
+    </table>
+</div>
+
+<script>
+    const tbclDict = [
+        { word: "電影", level: 1, pos: "名詞", note: "第1級高頻詞，可作為舊詞複習導入" },
+        { word: "公車", level: 1, pos: "名詞", note: "第1級高頻詞，與「捷運」對比" },
+        { word: "捷運", level: 1, pos: "名詞", note: "第1級臺灣在地高頻詞" },
+        { word: "方便", level: 1, pos: "形容詞", note: "第1級核心形容詞" },
+        { word: "對面", level: 2, pos: "方位詞", note: "第2級方位詞，需搭配參照物練習" },
+        { word: "約", level: 2, pos: "動詞", note: "第2級動詞，注意與「大約」區分" },
+        { word: "直接", level: 2, pos: "副詞", note: "第2級副詞，修飾動詞「到／去」" },
+        { word: "換車", level: 2, pos: "離合詞", note: "第2級常用離合詞" },
+        { word: "麻煩", level: 2, pos: "形容詞", note: "第2級核心詞，搭配「一點也不」" },
+        { word: "趕快", level: 2, pos: "副詞", note: "第2級副詞，用於急迫語境" },
+        { word: "一點也不", level: 2, pos: "固定結構", note: "第2級強烈否定語法結構" },
+        { word: "不必", level: 3, pos: "副詞", note: "第3級否定副詞（=不用）" },
+        { word: "線", level: 3, pos: "名詞", note: "第3級名詞（捷運2號線）" },
+        { word: "班次", level: 4, pos: "名詞", note: "第4級交通詞彙，建議搭配時刻表輔助" },
+        { word: "電腦展", level: 4, pos: "名詞組", note: "複合詞（電腦＋展覽）" },
+        { word: "世貿展覽館", level: 4, pos: "專有名詞", note: "台北地標，建議搭配捷運圖教學" }
+    ];
+
+    function analyzeText() {
+        const text = document.getElementById("lessonInput").value;
+        const tbody = document.getElementById("resultBody");
+        tbody.innerHTML = "";
+        let counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+        tbclDict.forEach(item => {
+            if (text.includes(item.word)) {
+                counts[item.level]++;
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td><strong>${item.word}</strong></td><td><span class="badge lv${item.level}">TBCL 第 ${item.level} 級</span></td><td>${item.pos}</td><td>${item.note}</td>`;
+                tbody.appendChild(tr);
+            }
+        });
+
+        document.getElementById("c1").textContent = counts[1];
+        document.getElementById("c2").textContent = counts[2];
+        document.getElementById("c3").textContent = counts[3];
+        document.getElementById("c4").textContent = counts[4];
+    }
+
+    analyzeText();
+</script>
+</body>
+</html>
