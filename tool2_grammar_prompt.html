@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool 02｜語法點簡報製作提示詞生成器</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #1e293b; }
+        .mrt-bar { height: 6px; background: linear-gradient(90deg, #0070bd 33%, #e3002c 33% 66%, #008659 66%); }
+        .topbar { background: #1e3a8a; color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: white; text-decoration: none; background: rgba(255,255,255,0.2); padding: 0.4rem 0.9rem; border-radius: 6px; font-weight: 700; }
+        .container { max-width: 900px; margin: 1.5rem auto; background: white; padding: 2rem; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        label { display: block; font-weight: 700; margin: 1rem 0 0.4rem; }
+        select, textarea, input { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+        .btns { display: flex; gap: 0.8rem; margin-top: 1.2rem; }
+        button { background: #0070bd; color: white; border: none; padding: 0.75rem 1.4rem; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+        button.copy { background: #008659; }
+        .output { margin-top: 1.2rem; background: #0f172a; color: #f8fafc; padding: 1.2rem; border-radius: 10px; white-space: pre-wrap; font-family: monospace; line-height: 1.6; }
+    </style>
+</head>
+<body>
+<div class="mrt-bar"></div>
+<div class="topbar"><strong>Tool 02｜語法點簡報製作提示詞生成器</strong><a href="index.html">← 返回首頁</a></div>
+<div class="container">
+    <label>1. 選擇本課核心語法點</label>
+    <select id="gs" onchange="loadNote()">
+        <option value="1">強烈否定：一點（也／都）不 ＋ Adj/V（一點也不麻煩）</option>
+        <option value="2">建議選擇：還是 ＋ 建議選項 ＋ 吧！（你還是坐捷運吧！）</option>
+        <option value="3">副詞修飾：Adj / V ＋ 一點（別急，走慢一點）</option>
+    </select>
+    <label>2. 課文原句與教學重點</label>
+    <textarea id="note" rows="3"></textarea>
+    <label>3. 學習者背景（設計偏誤提醒）</label>
+    <input type="text" id="bg" value="英語母語者（容易受英文語序影響，如誤說「走一點慢」）">
+    <div class="btns">
+        <button onclick="gen()">✨ 生成語法簡報提示詞</button>
+        <button class="copy" onclick="copyOut()">📋 複製提示詞</button>
+    </div>
+    <div class="output" id="out"></div>
+</div>
+<script>
+    const notes = {
+        "1": "原句：一點也不麻煩，捷運比較快。\n重點：強調完全沒有（not at all），注意「一」在三聲前變讀第四聲 yì。",
+        "2": "原句：坐公車要花一個多小時。你還是坐捷運吧！\n重點：比較後提出較佳建議（had better），句尾「吧」緩和語氣。",
+        "3": "原句：別急，走慢一點。\n重點：程度微調，「一點」必須放在形容詞或動詞後面。"
+    };
+    function loadNote() { document.getElementById('note').value = notes[document.getElementById('gs').value]; gen(); }
+    function gen() {
+        const s = document.getElementById('gs');
+        document.getElementById('out').textContent = `請擔任對外華語教師，設計一份 6 頁的語法教學簡報：\n\n【目標語法】${s.options[s.selectedIndex].text}\n【重點】\n${document.getElementById('note').value}\n【學習者】${document.getElementById('bg').value}\n\n簡報架構：\n- 第1頁：情境導入（《去世貿展覽館》對話場景）\n- 第2頁：句型公式與語用功能\n- 第3頁：變調與常見偏誤（❌錯句 vs ⭕對句）\n- 第4頁：4 組替換練習（搭配：世貿、換車、班次、對面）\n- 第5頁：3 個生活情境完成句子\n- 第6頁：雙人角色扮演交際任務`;
+    }
+    function copyOut() { navigator.clipboard.writeText(document.getElementById('out').textContent).then(() => alert('已複製！')); }
+    loadNote();
+</script>
+</body>
+</html>
