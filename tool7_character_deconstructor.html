@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool 07｜漢字部件拆解與易混淆字辨析卡</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+        body { margin: 0; background: #ecfdf5; color: #1e293b; }
+        .mrt-bar { height: 6px; background: linear-gradient(90deg, #0070bd 33%, #e3002c 33% 66%, #008659 66%); }
+        .topbar { background: #008659; color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: white; text-decoration: none; background: rgba(255,255,255,0.2); padding: 0.4rem 0.9rem; border-radius: 6px; font-weight: 700; }
+        .container { max-width: 900px; margin: 1.5rem auto; background: white; padding: 2rem; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        select { width: 100%; padding: 0.7rem; font-size: 1rem; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 1.2rem; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.2rem; }
+        @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } }
+        .card { border: 2px solid #cbd5e1; border-radius: 12px; padding: 1.2rem; background: #f8fafc; }
+        .card.target { border-color: #008659; background: #ecfdf5; }
+        .tag { display: inline-block; background: #008659; color: white; padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+        .card:not(.target) .tag { background: #64748b; }
+        .big { font-size: 3.2rem; font-weight: 900; text-align: center; margin: 0.4rem 0; }
+        .quiz { background: #eff6ff; border: 1px solid #bfdbfe; padding: 1.2rem; border-radius: 10px; }
+        .opts { display: flex; gap: 0.8rem; margin-top: 0.8rem; }
+        .opt { background: white; border: 2px solid #0070bd; color: #0070bd; padding: 0.6rem 1.5rem; border-radius: 8px; font-size: 1.2rem; font-weight: 900; cursor: pointer; }
+        .opt:hover { background: #dbeafe; }
+    </style>
+</head>
+<body>
+<div class="mrt-bar"></div>
+<div class="topbar">
+    <strong>Tool 07｜漢字部件拆解與易混淆字辨析卡（讀與寫痛點）</strong>
+    <a href="index.html">← 返回首頁</a>
+</div>
+<div class="container">
+    <p style="color:#475569; margin-top:0;">拆解義符與部件記憶口訣，並透過即時選擇題辨析本課高頻易混淆形近字。</p>
+    <select id="ps" onchange="render()">
+        <option value="0">辨析組 1：【班】次 vs.【斑】馬線</option>
+        <option value="1">辨析組 2：【換】車 vs.【喚】醒</option>
+        <option value="2">辨析組 3：【展】覽館 vs.【屋】子</option>
+        <option value="3">辨析組 4：【線】路 vs.【錢】包</option>
+    </select>
+    <div class="grid" id="cards"></div>
+    <div class="quiz">
+        <strong>📝 即時辨析測驗：</strong>
+        <p id="q" style="font-size:1.1rem; margin:0.6rem 0;"></p>
+        <div class="opts" id="opts"></div>
+        <p id="fb" style="font-weight:700; margin:0.8rem 0 0;"></p>
+    </div>
+</div>
+
+<script>
+    const pairs = [
+        { a: ["班","bān","王＋刂（刀）＋王","用「刀」把玉分開 → 分組、班次"], b: ["斑","bān","王＋文＋王","中間是「文」→ 花紋、斑馬線"], q: "捷運的（ ）次很多，我們不必趕時間。", o: ["班","斑"], ans: "班" },
+        { a: ["換","huàn","扌（手）＋奐","用「手」交換位置 → 換車、換錢"], b: ["喚","huàn","口＋奐","用「口」叫人 → 呼喚、喚醒"], q: "先坐 2 號線到台北車站，再（ ）車到展覽館。", o: ["換","喚"], ans: "換" },
+        { a: ["展","zhǎn","尸＋廾＋衣","把「衣」服攤開陳列 → 展覽館"], b: ["屋","wū","尸＋至","人到達（至）居住處 → 屋子"], q: "如玉今天要去世貿（ ）覽館看電腦展。", o: ["展","屋"], ans: "展" },
+        { a: ["線","xiàn","糹（絲）＋泉","細長的「絲」→ 捷運 2 號線"], b: ["錢","qián","釒（金）＋戋","金屬（金）貨幣 → 花錢"], q: "請問去台北 101 要坐捷運幾號（ ）？", o: ["線","錢"], ans: "線" }
+    ];
+    function render() {
+        const d = pairs[document.getElementById('ps').value];
+        document.getElementById('cards').innerHTML = `
+            <div class="card target"><span class="tag">本課目標生字</span><div class="big">${d.a[0]} <span style="font-size:1.1rem; color:#008659;">(${d.a[1]})</span></div><p><strong>部件：</strong>${d.a[2]}</p><p><strong>口訣：</strong>${d.a[3]}</p></div>
+            <div class="card"><span class="tag">易混淆形近字</span><div class="big">${d.b[0]} <span style="font-size:1.1rem; color:#64748b;">(${d.b[1]})</span></div><p><strong>部件：</strong>${d.b[2]}</p><p><strong>口訣：</strong>${d.b[3]}</p></div>
+        `;
+        document.getElementById('q').textContent = d.q;
+        document.getElementById('fb').textContent = '';
+        document.getElementById('opts').innerHTML = d.o.map(x => `<button class="opt" onclick="check('${x}','${d.ans}')">${x}</button>`).join('');
+    }
+    function check(p, a) {
+        const fb = document.getElementById('fb');
+        fb.style.color = p === a ? '#008659' : '#dc2626';
+        fb.textContent = p === a ? `⭕ 答對了！正確用字是「${a}」。` : `❌ 再看一次部件部首喔！`;
+    }
+    render();
+</script>
+</body>
+</html>
