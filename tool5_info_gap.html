@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool 05｜Information Gap 資訊差工作單</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #1e293b; }
+        .mrt-bar { height: 6px; background: linear-gradient(90deg, #0070bd 33%, #e3002c 33% 66%, #008659 66%); }
+        .topbar { background: #1e3a8a; color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: white; text-decoration: none; background: rgba(255,255,255,0.2); padding: 0.4rem 0.9rem; border-radius: 6px; font-weight: 700; }
+        .container { max-width: 960px; margin: 1.5rem auto; background: white; padding: 2rem; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .controls { display: flex; gap: 0.8rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+        button { background: #0070bd; color: white; border: none; padding: 0.7rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.95rem; }
+        button.print { background: #008659; }
+        .sheets { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        @media (max-width: 768px) { .sheets { grid-template-columns: 1fr; } }
+        .sheet { border: 2px dashed #64748b; border-radius: 12px; padding: 1.4rem; background: #fff; }
+        .sheet h2 { margin-top: 0; border-bottom: 2px solid #0070bd; color: #1e3a8a; padding-bottom: 0.5rem; font-size: 1.2rem; }
+        .sheet.b h2 { border-bottom-color: #d97706; color: #92400e; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+        th, td { border: 1px solid #94a3b8; padding: 0.6rem; text-align: center; }
+        th { background: #f8fafc; }
+        .blank { background: #fef9c3; color: #b45309; font-weight: 700; }
+        .tip { background: #f8fafc; padding: 0.9rem; border-radius: 8px; border-left: 4px solid #0070bd; font-size: 0.9rem; line-height: 1.6; }
+        @media print { .no-print { display: none; } body { background: white; } .container { box-shadow: none; padding: 0; } }
+    </style>
+</head>
+<body>
+<div class="mrt-bar no-print"></div>
+<div class="topbar no-print">
+    <strong>Tool 05｜Information Gap（資訊差）工作單生成器</strong>
+    <a href="index.html">← 返回首頁</a>
+</div>
+<div class="container">
+    <p class="no-print" style="color:#64748b; margin-top:0;">透過資訊不對等設計真實溝通任務，引導學生使用本課生詞與語法完成對話。</p>
+    <div class="controls no-print">
+        <button onclick="switchDest()">🔄 切換目的地情境</button>
+        <button class="print" onclick="window.print()">🖨️ 列印 A / B 雙人工作單</button>
+    </div>
+
+    <div class="sheets">
+        <div class="sheet a">
+            <h2>📄 Student A 工作單（如玉）</h2>
+            <p><strong>任務：</strong>你想去<strong class="dest">世貿展覽館看電腦展</strong>。你只知道公車資訊，請詢問同學捷運怎麼坐，再決定交通方式！</p>
+            <table>
+                <tr><th>交通</th><th>上車地點</th><th>換車</th><th>時間／班次</th></tr>
+                <tr><td><strong>公車</strong></td><td>學校<strong>對面</strong></td><td><strong>直接</strong>到，<strong>不必</strong>換車</td><td>1個多小時／班次少</td></tr>
+                <tr><td><strong>捷運</strong></td><td class="blank">（問 B）</td><td class="blank">（問 B）</td><td class="blank">（問 B）</td></tr>
+            </table>
+            <div class="tip">
+                <strong>💬 句型提示：</strong><br>
+                • 捷運站遠嗎？／怎麼坐捷運？<br>
+                • 聽起來坐捷運比較<strong>麻煩</strong>。<br>
+                • 決定：我<strong>還是</strong>坐＿＿＿<strong>吧！</strong>
+            </div>
+        </div>
+
+        <div class="sheet b">
+            <h2>📄 Student B 工作單（安同）</h2>
+            <p><strong>任務：</strong>朋友想去<strong class="dest">世貿展覽館看電腦展</strong>。請先問他公車資訊，再用捷運資訊給他建議！</p>
+            <table>
+                <tr><th>交通</th><th>上車地點</th><th>換車</th><th>時間／班次</th></tr>
+                <tr><td><strong>公車</strong></td><td class="blank">（問 A）</td><td class="blank">（問 A）</td><td class="blank">（問 A）</td></tr>
+                <tr><td><strong>捷運</strong></td><td>就在<strong>前面</strong></td><td>坐<strong>2號線</strong>到台北車站<strong>換車</strong></td><td>20分鐘／<strong>班次</strong>很多</td></tr>
+            </table>
+            <div class="tip" style="border-left-color:#d97706;">
+                <strong>💬 句型提示：</strong><br>
+                • 你怎麼不坐捷運呢？<br>
+                • <strong>一點也不</strong>麻煩，捷運比較快。<br>
+                • 你<strong>還是</strong>坐捷運<strong>吧！</strong>／走<strong>慢一點</strong>。
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dests = ["世貿展覽館看電腦展", "台北101和朋友吃晚飯", "松山文創園區看設計展", "故宮博物院看展覽"];
+    let i = 0;
+    function switchDest() {
+        i = (i + 1) % dests.length;
+        document.querySelectorAll('.dest').forEach(el => el.textContent = dests[i]);
+    }
+</script>
+</body>
+</html>
